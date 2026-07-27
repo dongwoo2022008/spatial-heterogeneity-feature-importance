@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Single entry point. Regenerates every number, table and figure in the paper.
 
-    python reproduce.py            # full pipeline (~15 min)
+    python reproduce.py            # full pipeline (~25 min)
     python reproduce.py --core     # canonical model + inference only (~3 min)
 
 Every value printed under CHECKS corresponds to a number in the manuscript.
@@ -68,6 +68,12 @@ def main(core=False):
     if not core:
         from src.robustness import run_all
         ok += run_all(S, m, A, cc)
+        from src.appendix_ext import run_appendix
+        ok += run_appendix(S, m, shap, A, cc)
+        from src.figures import make_main_figures, make_appendix_figures
+        make_main_figures(shap, cc, inf)
+        make_appendix_figures()
+        print("figures written to outputs/figures/")
 
     print(f"\n{sum(ok)}/{len(ok)} checks passed")
     return 0 if all(ok) else 1
