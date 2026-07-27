@@ -9,7 +9,7 @@ SHAP feature importance in regional migration analysis (South Korea, 229 municip
 ```bash
 pip install -r requirements.txt
 python reproduce.py --core     # canonical model + inference  (~3 min)
-python reproduce.py            # + robustness analyses        (~15 min)
+python reproduce.py            # + robustness, appendix, figures (~25 min)
 ```
 
 `reproduce.py` regenerates every table, figure and in-text number, then **asserts them against
@@ -33,7 +33,8 @@ This is not cosmetic:
   sewerage supply 4 → 8) and flips model selection to XGBoost;
 * changing the **evaluation** sample leaves it essentially unchanged (ρ = 0.99).
 
-Both sensitivities are reported in the paper (Section 4.5).
+Both sensitivities are reported in the paper (Section 4.5) and asserted by
+`src/appendix_ext.py`.
 
 ## Inference
 
@@ -61,6 +62,13 @@ bootstrap **with model refitting** (50 replications, Section 4.5).
 | signed mean SHAP, childcare | **+0.33 / −0.91 / −1.26** ‰ |
 | CatBoost hold-out R² | 0.324 |
 
+Full mode additionally asserts the Section 4.5 / appendix values: the XGBoost stage pattern
+(PageRank **1 / 4 / 7**; ρ = 0.92 with the CatBoost ranking), the stage-specific refits
+(ρ = 0.36–0.73, Table A11), the missing-data sensitivity (Table A13), the attribution-method
+agreement (ρ = 0.77–0.92, Figure A5), the refit bootstrap (PageRank median rank 5), the
+leave-one-province-out mean R² (≈ 0.05; Seoul −0.68), and the capital-region transfer
+(negative out-of-region R² in 10 of 13 provinces).
+
 Two facts the ranking alone conceals, and which the paper is about: PageRank is the *most*
 informative predictor where municipalities are sparsest, yet its contribution there is
 *negative*; childcare is the most important predictor everywhere, yet the *sign* of its
@@ -74,11 +82,20 @@ src/config.py                seeds, hyperparameters, the two samples
 src/data.py                  loading, imputation, stage assignment
 src/model.py                 the single fitted model and its SHAP matrix
 src/inference.py             cluster bootstrap · permutation test · BH-FDR
-src/robustness.py            Section 4.5
+src/robustness.py            refit bootstrap · spatial cross-validation
+src/appendix_ext.py          Tables A6, A11–A13 · attribution agreement · SCA transfer
+src/figures.py               manuscript Figures 5–9 · Appendix Figures A5–A7
 src/checks.py                the manuscript's numbers
 reproduce.py                 entry point
 outputs/                     generated (not committed)
 ```
+
+## Reference environment
+
+Python 3.11 · catboost 1.2.10 · xgboost 3.2 · lightgbm 4.6 · scikit-learn 1.7 ·
+numpy/pandas/scipy current. All asserted values reproduce in this environment;
+gradient-boosting and XGBoost hold-out point estimates can shift by ≤ 0.008 across library
+minor versions, which the corresponding appendix note discloses.
 
 ## Data
 
