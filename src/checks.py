@@ -23,6 +23,14 @@ EXPECTED = {
     "rho_eval_swap": 0.99,                      # Table A13
     "attribution_rho_range": [0.77, 0.92],      # Figure A5
     "sca_negative_provinces": 10,               # capital-region transfer
+    # ---- Table A14: definition of development stage (src/stage_definitions.py) ----
+    # order: density tertiles (baseline), quartiles, quintiles, population-size tertiles,
+    #        composite-index tertiles (PC1), k-means typology
+    "a14_n_stage_dependent": [12, 10, 10, 8, 7, 9],
+    "a14_shared_with_baseline": [12, 6, 7, 7, 6, 8],
+    "a14_pagerank_ranks": ["1/6/9", "1/5/7/9", "1/2/7/7/9", "1/8/8", "2/5/8", "1/4/7/8"],
+    "a14_all_six": ["PageRank (t-1)", "Population density", "Sewerage supply"],
+    "a14_none": ["Business establishments", "Cultural facilities", "Housing age"],
 }
 def check(name, got, want, tol=0.0):
     ok = (abs(got - want) <= tol) if isinstance(want, (int, float)) and tol else (got == want)
