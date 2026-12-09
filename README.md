@@ -9,6 +9,7 @@ SHAP feature importance in regional migration analysis (South Korea, 229 municip
 ```bash
 pip install -r requirements.txt
 python reproduce.py --core     # canonical model + inference  (~3 min)
+python reproduce.py --stages   # core + Table A14, alternative stage definitions (~5 min)
 python reproduce.py            # + robustness, appendix, figures (~25 min)
 ```
 
@@ -69,6 +70,25 @@ agreement (ρ = 0.77–0.92, Figure A5), the refit bootstrap (PageRank median ra
 leave-one-province-out mean R² (≈ 0.05; Seoul −0.68), and the capital-region transfer
 (negative out-of-region R² in 10 of 13 provinces).
 
+## Definition of development stage (Table A14)
+
+The paper defines development stage by density tertiles. `src/stage_definitions.py` repeats the
+permutation test on the same fitted model and SHAP matrix under five alternative partitions:
+density quartiles and quintiles, population-size tertiles, tertiles of a composite index (first
+principal component of the nine clustering indicators), and the four k-means municipal types.
+
+| | |
+|---|---|
+| stage-dependent predictors (q < 0.05) | 12 under the baseline; **7–10** under the alternatives |
+| PageRank | significant under all six definitions (q ≤ 0.003); rank 1–2 in the least developed group, 8–9 in the most developed |
+| childcare | contribution changes sign under all six definitions |
+| significant under all six | PageRank, sewerage supply, population density |
+| significant under none | housing age, business establishments, cultural facilities |
+| closeness centrality | significant under the baseline only |
+
+The count of stage-dependent predictors is therefore conditional on the partition; the PageRank
+gradient and the childcare sign change are not. The baseline row is asserted to equal Table A10.
+
 Two facts the ranking alone conceals, and which the paper is about: PageRank is the *most*
 informative predictor where municipalities are sparsest, yet its contribution there is
 *negative*; childcare is the most important predictor everywhere, yet the *sign* of its
@@ -84,6 +104,7 @@ src/model.py                 the single fitted model and its SHAP matrix
 src/inference.py             cluster bootstrap · permutation test · BH-FDR
 src/robustness.py            refit bootstrap · spatial cross-validation
 src/appendix_ext.py          Tables A6, A11–A13 · attribution agreement · SCA transfer
+src/stage_definitions.py     Table A14 · stage dependence under six definitions of development stage
 src/figures.py               manuscript Figures 5–9 · Appendix Figures A5–A7
 src/checks.py                the manuscript's numbers
 reproduce.py                 entry point

@@ -3,6 +3,7 @@
 
     python reproduce.py            # full pipeline (~25 min)
     python reproduce.py --core     # canonical model + inference only (~3 min)
+    python reproduce.py --stages   # core + Table A14, alternative stage definitions (~5 min)
 
 Every value printed under CHECKS corresponds to a number in the manuscript.
 If any line reads FAIL, the manuscript and the code have diverged.
@@ -12,7 +13,7 @@ from src.config import FEATURES, LABELS, STAGES, OUT_T, OUT_F, TARGET
 from src import data as D, model as M, inference as I
 from src.checks import EXPECTED as E, check
 
-def main(core=False):
+def main(core=False, stages=False):
     OUT_T.mkdir(parents=True, exist_ok=True); OUT_F.mkdir(parents=True, exist_ok=True)
     S = D.samples()
     train, cc = S["train"], S["interpret"]
@@ -65,7 +66,11 @@ def main(core=False):
     for k, v in E["mean_signed_shap"].items():
         ok.append(check(f"signed SHAP {k}", signed.loc[k].tolist(), v))
 
-    if not core:
+    if stages or not core:
+        from src.stage_definitions import run_stage_definitions
+        ok += run_stage_definitions(S, shap, A, cc, inf)
+
+    if not core and not stages:
         from src.robustness import run_all
         ok += run_all(S, m, A, cc)
         from src.appendix_ext import run_appendix
@@ -81,4 +86,5 @@ def main(core=False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--core", action="store_true")
+    ap.add_argument("--stages", action="store_true")
     sys.exit(main(**vars(ap.parse_args())))
