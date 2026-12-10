@@ -66,6 +66,10 @@ def main(core=False, stages=False):
     for k, v in E["mean_signed_shap"].items():
         ok.append(check(f"signed SHAP {k}", signed.loc[k].tolist(), v))
 
+    # ---- Appendix Table B2 : net migration by density and distance tertiles ----
+    from src.table_b2 import run_table_b2
+    ok += run_table_b2(S)
+
     if stages or not core:
         from src.stage_definitions import run_stage_definitions
         ok += run_stage_definitions(S, shap, A, cc, inf)

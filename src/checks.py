@@ -31,6 +31,11 @@ EXPECTED = {
     "a14_pagerank_ranks": ["1/6/9", "1/5/7/9", "1/2/7/7/9", "1/8/8", "2/5/8", "1/4/7/8"],
     "a14_all_six": ["PageRank (t-1)", "Population density", "Sewerage supply"],
     "a14_none": ["Business establishments", "Cultural facilities", "Housing age"],
+    # ---- Appendix Table B2: density x distance from Seoul (src/table_b2.py) ----
+    "b2_n": 227,
+    "b2_all_mean": [-2.90, 5.33, -5.19],
+    "b2_intermediate_near_far": [13.57, 2.07],
+    "b2_eta2": [0.126, 0.035],
 }
 def check(name, got, want, tol=0.0):
     ok = (abs(got - want) <= tol) if isinstance(want, (int, float)) and tol else (got == want)
