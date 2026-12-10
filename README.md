@@ -13,8 +13,9 @@ python reproduce.py --stages   # core + Table A14, alternative stage definitions
 python reproduce.py            # + robustness, appendix, figures (~25 min)
 ```
 
-`reproduce.py` regenerates every table, figure and in-text number, then **asserts them against
-the values printed in the manuscript** (`src/checks.py`). If a line reads `FAIL`, code and paper
+`reproduce.py` regenerates the model-based tables, figures and in-text numbers (the fitted model,
+SHAP attributions, inference, robustness analyses, and Appendix Tables A6, A10–A14 and B2), then
+**asserts them against the values printed in the manuscript** (`src/checks.py`). If a line reads `FAIL`, code and paper
 have diverged. There is no other source of truth.
 
 ## The two-sample design (read this before changing anything)
@@ -105,11 +106,21 @@ src/inference.py             cluster bootstrap · permutation test · BH-FDR
 src/robustness.py            refit bootstrap · spatial cross-validation
 src/appendix_ext.py          Tables A6, A11–A13 · attribution agreement · SCA transfer
 src/stage_definitions.py     Table A14 · stage dependence under six definitions of development stage
-src/figures.py               manuscript Figures 5–9 · Appendix Figures A5–A7
+src/table_b2.py              Table B2 · net migration by density and distance tertiles
+src/figures.py               Figures 3–5 · Appendix Figures B3, B4, A5–A7 (output files keep the
+                             first-submission numbers: Figure_5 = B3, 6 = Fig. 3, 7 = Fig. 4,
+                             8 = B4, 9 = Fig. 5)
 src/checks.py                the manuscript's numbers
 reproduce.py                 entry point
 outputs/                     generated (not committed)
 ```
+
+## Not included
+
+The descriptive analyses of Section 4.2 (the LOWESS curve of Figure 1, the map of Figure 2, the
+k-means typology with its diagnostics and profiles in Tables A3 and B3 and Figures A8 and B2, and
+Table A9), the model comparison of Table B1 and the hyperparameter search are not part of this
+package. The tuned hyperparameters are fixed in `src/config.py` and `src/appendix_ext.py`.
 
 ## Reference environment
 
